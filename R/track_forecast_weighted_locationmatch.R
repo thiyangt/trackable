@@ -49,13 +49,14 @@
 #' Historical movement locations are weighted using an
 #' exponential distance-decay function:
 #'
+#' The weights are calculated as:
 #' \deqn{
-#' w_i = \exp\left(-\lambda \frac{d_i}{r}\right),
+#' w_i = \exp\left(-\lambda \frac{d_i}{r}\right)
 #' }
 #'
 #' where \(d_i\) is the distance between the historical location
 #' and the latest recorded location, \(r\) is the search radius,
-#' and \(\lambda\) is the decay parameter.
+#' and \eqn{\lambda} is the decay parameter.
 #'
 #' The weights are normalised so that they sum to one.
 #' The forecast location is calculated as the weighted average

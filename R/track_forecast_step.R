@@ -30,7 +30,7 @@
 #'
 #' Turning angles are calculated as the differences between
 #' consecutive bearings, adjusted to the interval
-#' \([-\pi, \pi]\).
+#' \eqn{[-\pi, \pi]}.
 #'
 #' The circular mean turning angle is estimated using:
 #'

@@ -2,30 +2,127 @@
 % Please edit documentation in R/track_forecast_weighted_locationmatch.R
 \name{track_forecast_weighted_locationmatch}
 \alias{track_forecast_weighted_locationmatch}
-\title{Forecast Using Similar Historical Locations}
+\title{Forecast Animal Locations Using Similar Historical Locations}
 \usage{
 track_forecast_weighted_locationmatch(
   .data,
   horizon = 1,
-  radius = 0.1,
+  radius = 100,
   lookback = Inf,
-  decay = 0.5
+  decay = 0.5,
+  tolerance = 0.5
 )
 }
 \arguments{
-\item{.data}{A trackable object.}
+\item{.data}{A \code{trackable} object containing movement observations
+for one or more tracking units.}
 
-\item{horizon}{Forecast horizon in hours.}
+\item{horizon}{A positive integer specifying the number of hourly
+forecasting steps. Forecasts are generated from 1 hour up to
+\code{horizon}. Defaults to 1.}
 
-\item{radius}{Search radius in coordinate units.}
+\item{radius}{Spatial search radius in metres. Defaults to 100.}
 
-\item{lookback}{Historical search window in hours.}
+\item{lookback}{Historical search window in hours. Defaults to \code{Inf},
+which considers all available historical observations.}
 
-\item{decay}{Spatial weighting parameter.}
+\item{decay}{Positive parameter controlling the rate at which
+spatial weights decrease with distance. Defaults to 0.5.}
+
+\item{tolerance}{Maximum acceptable difference, in hours, between
+the target forecast time and the nearest subsequent observation.
+Defaults to 0.5.}
 }
 \value{
-Predicted animal location.
+A tibble containing the tracking unit identifier (if
+available), forecast timestamps, predicted coordinates,
+forecast horizon, number of historical matches, and search
+radius used. Original variable names and coordinate units
+are retained.
 }
 \description{
-Forecast Using Similar Historical Locations
+Forecasts animal locations by identifying historical observations
+spatially close to the latest recorded location. Subsequent
+movements from these historical observations are combined using
+distance-based exponential weights.
+}
+\details{
+Forecasts are generated independently for each tracking unit
+and each hourly forecasting step.
+
+For each tracking unit, the latest recorded location is used
+as the reference location.
+
+Historical observations are selected based on their spatial
+proximity to the latest location and their occurrence within
+the specified lookback period.
+
+For each historical observation at time \(t_i\), the function
+identifies the nearest subsequent observation to
+\(t_i+h\), where \(h\) is the forecast horizon. Only observations
+occurring before or at the latest recorded time are considered.
+
+Spatial distances and displacement calculations are performed
+internally in metres using a local Azimuthal Equidistant
+(AEQD) projection. This supports both longitude/latitude and
+projected coordinate reference systems.
+
+Historical movement locations are weighted using an
+exponential distance-decay function:
+
+The weights are calculated as:
+\deqn{
+w_i = \exp\left(-\lambda \frac{d_i}{r}\right)
+}
+
+where \(d_i\) is the distance between the historical location
+and the latest recorded location, \(r\) is the search radius,
+and \eqn{\lambda} is the decay parameter.
+
+The weights are normalised so that they sum to one.
+The forecast location is calculated as the weighted average
+of the subsequent historical locations:
+
+\deqn{
+\hat{x}_{t+h} = \sum_{i=1}^{m} w_i x_{i,t+h},
+}
+
+\deqn{
+\hat{y}_{t+h} = \sum_{i=1}^{m} w_i y_{i,t+h}.
+}
+
+The predicted location is subsequently transformed back to
+the original CRS.
+
+The tracking identifier, time variable, and coordinate
+variables are automatically identified using the metadata
+stored in the \code{trackable} object.
+
+When a tracking identifier is available, observations are
+processed independently for each tracking unit. Otherwise,
+all observations are treated as belonging to a single
+tracking unit.
+
+Tracking units or forecasting horizons without suitable
+historical matches are excluded from the output.
+}
+\examples{
+\dontrun{
+# Forecast the next three hours for all elephants
+track_forecast_weighted_locationmatch(
+  trk_ele,
+  horizon = 3,
+  radius = 500,
+  lookback = 168,
+  decay = 0.5
+)
+}
+
+}
+\seealso{
+\code{\link[=track_forecast_baseline]{track_forecast_baseline()}},
+\code{\link[=track_forecast_smooth]{track_forecast_smooth()}},
+\code{\link[=track_forecast_step]{track_forecast_step()}},
+\code{\link[=track_forecast_step_locationmatch]{track_forecast_step_locationmatch()}},
+\code{\link[=track_forecast_rolling]{track_forecast_rolling()}}
 }

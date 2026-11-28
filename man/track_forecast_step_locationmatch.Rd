@@ -2,107 +2,128 @@
 % Please edit documentation in R/track_forecast_step_locationmatch.R
 \name{track_forecast_step_locationmatch}
 \alias{track_forecast_step_locationmatch}
-\title{Forecast Animal Location Using Historical Step Displacements}
+\title{Forecast Animal Locations Using Historical Step Displacements}
 \usage{
 track_forecast_step_locationmatch(
   .data,
-  horizon = 1,
-  radius = 0.1,
+  horizon = 3,
+  radius = 100,
   lookback = Inf,
   tolerance = 0.5,
-  max_radius = 5,
-  id = "elephant",
-  time = "datetime",
-  x = "x_km",
-  y = "y_km"
+  max_radius = 5000
 )
 }
 \arguments{
-\item{.data}{A data frame containing animal movement observations.}
+\item{.data}{A \code{trackable} object containing movement observations
+for one or more tracking units. The object must have a defined
+coordinate reference system (CRS).}
 
-\item{horizon}{Forecast horizon in hours.}
+\item{horizon}{A positive integer specifying the number of hourly
+forecasting steps. Forecasts are generated from 1 hour up to
+\code{horizon}. Defaults to 3.}
 
-\item{radius}{Initial spatial search radius, in the same units as the
-coordinate variables.}
+\item{radius}{Initial spatial search radius in metres.
+Defaults to 100.}
 
 \item{lookback}{Historical search window in hours. Defaults to \code{Inf},
 which considers all available historical observations.}
 
-\item{tolerance}{Maximum acceptable difference, in hours, between the
-target forecast time and the nearest observed timestamp.}
+\item{tolerance}{Maximum acceptable difference, in hours, between
+the target forecast time and the nearest observed timestamp.
+Defaults to 0.5.}
 
-\item{max_radius}{Maximum spatial search radius used when expanding the
-initial search radius.}
-
-\item{id}{Name of the animal identifier column.}
-
-\item{time}{Name of the timestamp column.}
-
-\item{x}{Name of the x-coordinate column.}
-
-\item{y}{Name of the y-coordinate column.}
+\item{max_radius}{Maximum spatial search radius in metres used
+when expanding the initial search radius. Defaults to 5000.}
 }
 \value{
-A tibble containing the animal identifier, forecast timestamp,
-predicted x and y coordinates, number of historical matches, and
-spatial search radius used.
+A tibble containing the tracking unit identifier (if
+available), forecast timestamps, predicted coordinates,
+number of historical matches, and spatial search radius used.
+Forecast coordinates retain the original CRS and coordinate
+units. The original variable names specified in the \code{trackable}
+metadata are retained.
 }
 \description{
-Identifies historical observations at locations close to the animal's
-current position and uses their subsequent movement to forecast its
-future location. For each historical observation, the function finds
-the GPS observation closest to the specified forecast horizon and
-calculates the corresponding displacement in the x and y directions.
-The median historical displacement is then added to the animal's
-current location to obtain the forecast.
+Forecasts animal locations by identifying historical observations
+close to the latest recorded location and using their subsequent
+movement displacements. The median historical displacement is
+used to estimate future locations.
 }
 \details{
-If no historical matches are found within the initial search radius,
-the function progressively increases the radius until matches are
-found or the maximum search radius is reached.
+All spatial calculations are performed internally in metres using
+a local metric projection. Forecast coordinates are transformed
+back to the original CRS and coordinate units.
 
-Historical observations are selected based on their spatial proximity
-to the animal's most recent recorded location and their occurrence
+Historical observations are selected based on their spatial
+proximity to the latest recorded location and their occurrence
 within the specified lookback period.
 
-For each selected observation at time \(t_i\), the function identifies
-the nearest observation to \(t_i + h\), where \(h\) is the forecast
-horizon. Historical displacement vectors are calculated as
+Coordinates are transformed internally to a local
+Azimuthal Equidistant (AEQD) projection with metre units.
+This allows consistent distance and displacement calculations
+regardless of whether the input CRS uses longitude and latitude
+or projected coordinates.
+
+For each selected historical observation at time \(t_i\), the
+function identifies the nearest subsequent observation to
+\(t_i+h\), where \(h\) is the forecasting horizon.
+
+Historical displacement vectors are calculated as:
 
 \deqn{
 \Delta x_i = x_{t_i+h} - x_{t_i}, \qquad
 \Delta y_i = y_{t_i+h} - y_{t_i}.
 }
 
-The median displacement components are used to forecast the next
-location:
+The median displacement components are used to forecast
+the future location:
 
 \deqn{
 \hat{x}_{t+h} = x_t + \mathrm{median}(\Delta x_i),
 }
+
 \deqn{
 \hat{y}_{t+h} = y_t + \mathrm{median}(\Delta y_i).
 }
 
-The search radius is progressively expanded when no historical
-matches are available within the initial radius. The resulting
-\code{search_radius} and \code{n_matches} values provide information about the
-historical observations used for the forecast.
+The forecast location is subsequently transformed back to the
+original CRS.
 
-Coordinates should use a suitable projected coordinate reference
-system so that spatial distances are meaningful. The input should
-contain observations for a single animal.
+The spatial search radius is progressively expanded when no
+historical matches are available within the initial radius.
+The search continues until matches are found or the maximum
+radius is reached.
+
+The tracking identifier, time variable, and coordinate variables
+are automatically identified using the metadata stored in the
+\code{trackable} object.
+
+When a tracking identifier is available, observations are
+processed independently for each identifier value. Otherwise,
+observations are treated as belonging to a single tracking unit.
+
+Duplicate timestamps are removed independently within each
+tracking unit. Historical matches are restricted to observations
+occurring before or at the latest recorded time.
+
+Both \code{radius} and \code{max_radius} are expressed in metres,
+independently of the original CRS.
 }
 \examples{
 \dontrun{
 track_forecast_step_locationmatch(
   trk_ele,
-  horizon = 1,
-  radius = 0.1,
+  horizon = 3,
+  radius = 100,
   lookback = 168,
   tolerance = 0.5,
-  max_radius = 5
+  max_radius = 5000
 )
 }
 
+}
+\seealso{
+\code{\link[=track_forecast_baseline]{track_forecast_baseline()}},
+\code{\link[=track_forecast_smooth]{track_forecast_smooth()}},
+\code{\link[=track_forecast_rolling]{track_forecast_rolling()}}
 }

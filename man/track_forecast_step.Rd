@@ -2,45 +2,94 @@
 % Please edit documentation in R/track_forecast_step.R
 \name{track_forecast_step}
 \alias{track_forecast_step}
-\title{Forecast Location Using Step Length and Turning Angle}
+\title{Forecast Animal Locations Using Step Length and Turning Angle}
 \usage{
 track_forecast_step(.data, n = 5, horizon = 1)
 }
 \arguments{
-\item{.data}{A trackable object containing one animal's
-movement observations.}
+\item{.data}{A \code{trackable} object containing movement observations
+for one or more tracking units.}
 
-\item{n}{Number of recent observations to use.}
+\item{n}{Number of most recent observations to use for estimating
+movement characteristics. Defaults to 5.}
 
-\item{horizon}{Forecast horizon in hours.}
+\item{horizon}{A positive integer specifying the number of hourly
+forecasting steps. Forecasts are generated from 1 hour up to
+\code{horizon}. Defaults to 1.}
 }
 \value{
-A tibble containing the forecast animal ID,
-timestamp, and coordinates.
+A tibble containing the tracking unit identifier (if
+available), forecast timestamps, predicted coordinates,
+and forecast horizon. Original variable names and coordinate
+units are retained.
 }
 \description{
-Forecast the next location using recent step lengths
-and turning angles.
+Forecasts animal locations using recent movement step lengths
+and turning angles. Forecasts are generated independently
+for each tracking unit.
 }
 \details{
-The method estimates the mean step length and circular
-mean turning angle from recent movements. The mean step
-length is scaled by the forecast horizon relative to the
-average observation interval.
+For each tracking unit, the function uses the most recent
+\code{n} observations to estimate movement characteristics.
+
+Step lengths are calculated as Euclidean distances between
+consecutive observations. Bearings are calculated using:
+
+\deqn{
+\theta_i = \mathrm{atan2}(\Delta y_i, \Delta x_i).
+}
+
+Turning angles are calculated as the differences between
+consecutive bearings, adjusted to the interval
+\eqn{[-\pi, \pi]}.
+
+The circular mean turning angle is estimated using:
+
+\deqn{
+\bar{\theta} =
+\mathrm{atan2}(
+\mathrm{mean}(\sin(\alpha_i)),
+\mathrm{mean}(\cos(\alpha_i))
+).
+}
+
+The mean movement rate is estimated by dividing each step
+length by its corresponding observation interval and
+calculating the arithmetic mean of the resulting rates.
+
+For each forecast horizon, the mean turning angle is added
+to the most recent bearing. The predicted displacement is
+calculated using the estimated movement rate and forecast
+horizon.
+
+All spatial calculations are performed internally in metres
+using a local Azimuthal Equidistant (AEQD) projection.
+This supports both longitude/latitude and projected CRSs.
+Predicted coordinates are transformed back to the original
+CRS before returning the forecasts.
+
+The tracking identifier, time variable and coordinate
+variables are automatically identified using the metadata
+stored in the \code{trackable} object.
+
+When a tracking identifier is available, forecasts are
+generated independently for each tracking unit. Otherwise,
+all observations are treated as belonging to one tracking unit.
 }
 \examples{
-elephant_tibble <- tibble::tibble(
-animal_id = "E001",
-time = as.POSIXct("2026-11-18 06:00:00") +
-   (0:4) * 3600,
- x = c(500000, 500120, 500260, 500390, 500530),
- y = c(850000, 850040, 850090, 850130, 850180)
+\dontrun{
+# Forecast the next three hours for all elephants
+track_forecast_step(
+  trk_ele,
+  n = 5,
+  horizon = 3
 )
+}
 
-elephant_track <- trackable(data = elephant_tibble,
-time = time, x=x, y=y, crs = 4326, key = animal_id
-)
-
-track_forecast_step(elephant_track)
-
+}
+\seealso{
+\code{\link[=track_forecast_baseline]{track_forecast_baseline()}},
+\code{\link[=track_forecast_smooth]{track_forecast_smooth()}},
+\code{\link[=track_forecast_step_locationmatch]{track_forecast_step_locationmatch()}},
+\code{\link[=track_forecast_rolling]{track_forecast_rolling()}}
 }

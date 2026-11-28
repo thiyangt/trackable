@@ -34,5 +34,10 @@ utils::globalVariables(c(
   ".time_diff",
   ".step_m",
   "elapsed_s",
-  "distance_m"
+  "distance_m",
+  "forecast_one",
+  "forecast_time",
+  "step",
+  "n_matches",
+  ":="
 ))

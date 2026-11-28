@@ -70,7 +70,7 @@ trk <- trackable(
 )
 
 trk
-#> # A trackable: 12 x 6 [4D]
+#> # A trackable: 12 x 6 [3D]
 #> #> # Key:       animal_id, Length, Sex [3]
 #> # A tibble: 12 × 6
 #>    animal_id time                    x     y Length Sex   
@@ -114,7 +114,7 @@ dplyr::filter(trk, animal_id == "E001")
 #> Dimension:     XY
 #> Bounding box:  xmin: 80.75752 ymin: 7.820585 xmax: 80.8766 ymax: 7.979965
 #> Geodetic CRS:  WGS 84
-#> # A trackable: 4 x 6 [4D]
+#> # A trackable: 4 x 6 [3D]
 #> #> # Key:       animal_id, Length, Sex [1]
 #> # A tibble: 4 × 6
 #>   animal_id time                    x     y Length Sex   
@@ -160,7 +160,7 @@ trk_elephant <- trackable(
   crs = 4326
 )
 trk_elephant
-#> # A trackable: 53 x 6 [9.5D]
+#> # A trackable: 53 x 6 [0.4D]
 #> #> # Key:       animal_id [1]
 #> # A tibble: 53 × 6
 #>    time  longitude latitude note                   animal_id datetime           
@@ -374,18 +374,30 @@ track_forecast_baseline(elephant_track)
 
 ``` r
 track_activity(trk, by="hour")
-#> # A tibble: 4 × 6
-#>   period              n_observations total_distance_m mean_speed_m_s
-#>   <dttm>                       <int>            <dbl>          <dbl>
-#> 1 2022-01-01 08:00:00              3               0         NA     
-#> 2 2022-01-02 08:00:00              3            8778.         0.102 
-#> 3 2022-01-03 08:00:00              3           13175.         0.152 
-#> 4 2022-01-04 08:00:00              3            5998.         0.0694
-#> # ℹ 2 more variables: max_speed_m_s <dbl>, active_observations <int>
+#> # A tibble: 12 × 9
+#>    animal_id Length Sex    period              n_observations total_distance_m
+#>    <chr>      <dbl> <chr>  <dttm>                       <int>            <dbl>
+#>  1 E001         250 Female 2022-01-01 08:00:00              1               0 
+#>  2 E001         250 Female 2022-01-02 08:00:00              1           11286.
+#>  3 E001         250 Female 2022-01-03 08:00:00              1           13392.
+#>  4 E001         250 Female 2022-01-04 08:00:00              1           20593.
+#>  5 E002         270 Male   2022-01-01 08:00:00              1               0 
+#>  6 E002         270 Male   2022-01-02 08:00:00              1           20254.
+#>  7 E002         270 Male   2022-01-03 08:00:00              1           12401.
+#>  8 E002         270 Male   2022-01-04 08:00:00              1           16098.
+#>  9 E003         250 Female 2022-01-01 08:00:00              1               0 
+#> 10 E003         250 Female 2022-01-02 08:00:00              1            4854.
+#> 11 E003         250 Female 2022-01-03 08:00:00              1           11092.
+#> 12 E003         250 Female 2022-01-04 08:00:00              1           13612.
+#> # ℹ 3 more variables: mean_speed_m_s <dbl>, max_speed_m_s <dbl>,
+#> #   active_observations <int>
 track_activity(trk, by="month")
-#> # A tibble: 1 × 6
-#>   period              n_observations total_distance_m mean_speed_m_s
-#>   <dttm>                       <int>            <dbl>          <dbl>
-#> 1 2022-01-01 00:00:00             12           27952.          0.108
-#> # ℹ 2 more variables: max_speed_m_s <dbl>, active_observations <int>
+#> # A tibble: 3 × 9
+#>   animal_id Length Sex    period              n_observations total_distance_m
+#>   <chr>      <dbl> <chr>  <dttm>                       <int>            <dbl>
+#> 1 E001         250 Female 2022-01-01 00:00:00              4           45271.
+#> 2 E002         270 Male   2022-01-01 00:00:00              4           48753.
+#> 3 E003         250 Female 2022-01-01 00:00:00              4           29557.
+#> # ℹ 3 more variables: mean_speed_m_s <dbl>, max_speed_m_s <dbl>,
+#> #   active_observations <int>
 ```

@@ -2,44 +2,84 @@
 % Please edit documentation in R/track_forecast_smooth.R
 \name{track_forecast_smooth}
 \alias{track_forecast_smooth}
-\title{Forecast Location Using Weighted Movement Velocities}
+\title{Forecast Locations Using Weighted Movement Velocities}
 \usage{
-track_forecast_smooth(
-  .data,
-  n = 5,
-  horizon = 1,
-  decay = 0.7,
-  id = "elephant",
-  time = "datetime",
-  x = "x_km",
-  y = "y_km"
-)
+track_forecast_smooth(.data, n = 5, horizon = 3, decay = 0.7)
 }
 \arguments{
-\item{.data}{A trackable object containing one animal's
-movement observations.}
+\item{.data}{A \code{trackable} object containing movement observations
+for one or more tracking units.}
 
-\item{n}{Number of recent observations to use.}
+\item{n}{An integer specifying the number of most recent
+observations used to estimate movement velocities. Defaults to 5.}
 
-\item{horizon}{Forecast horizon in hours.}
+\item{horizon}{A positive integer specifying the number of hourly
+forecasting steps. Forecasts are generated from 1 hour up to
+\code{horizon} hours ahead. Defaults to 3.}
 
-\item{decay}{Controls the rate at which weights decrease
-for older observations. Must be between 0 and 1.}
-
-\item{id}{Name of the animal identifier column.}
-
-\item{time}{Name of the datetime column.}
-
-\item{x}{Name of the x-coordinate column.}
-
-\item{y}{Name of the y-coordinate column.}
+\item{decay}{A numeric value controlling the rate at which weights
+decrease for older movement velocities. Must be greater than
+0 and at most 1. Defaults to 0.7.}
 }
 \value{
-A tibble containing the forecast animal ID,
-timestamp, and coordinates.
+A tibble containing the tracking unit identifier (if
+available), forecast timestamps, and predicted coordinates.
+The original variable names specified in the \code{trackable}
+metadata are retained. One forecast is returned for each
+tracking unit and hourly forecasting step.
 }
 \description{
-Forecast the next location using a weighted average of
-recent movement velocities. More recent movements receive
-higher weights.
+Forecasts animal locations using weighted averages of recent
+movement velocities. More recent movements receive higher weights.
+Forecasts are generated independently for each tracking unit
+at each hourly forecasting step up to the specified horizon.
+}
+\details{
+The function estimates movement velocities from the most recent
+\code{n} observations available for each tracking unit. The time
+interval between consecutive observations is taken into account
+when calculating movement velocities.
+
+A weighted average of the estimated x- and y-direction velocities
+is calculated, assigning greater weights to more recent movements.
+Exponential decay weights are calculated as:
+
+\deqn{
+w_i = \frac{\lambda^{m-i}}
+{\sum_{j=1}^{m}\lambda^{m-j}}
+}
+
+where \eqn{\lambda} is the decay parameter and \eqn{m=n-1}
+is the number of movement velocities.
+
+The predicted locations are obtained by extrapolating the latest
+observed location using the weighted average velocities. Forecasts
+are generated at each hourly step from 1 up to \code{horizon}.
+
+The tracking unit identifier, time variable, and coordinate
+variables are automatically identified using the metadata
+stored in the \code{trackable} object.
+
+When a tracking identifier is available, observations are
+processed independently for each identifier value. If no
+tracking identifier is available, observations are treated
+as belonging to a single tracking unit.
+
+Duplicate timestamps are removed independently within each
+tracking unit before estimating movement velocities.
+Tracking units with fewer than \code{n} unique observations
+are excluded from the forecasts.
+}
+\examples{
+# Forecast the next three hours
+# track_forecast_smooth(trk_ele, n = 5, horizon = 3)
+
+# Forecast the next five hours
+# track_forecast_smooth(trk_ele, n = 5, horizon = 5)
+
+}
+\seealso{
+\code{\link[=track_forecast_baseline]{track_forecast_baseline()}},
+\code{\link[=track_forecast_rolling]{track_forecast_rolling()}},
+\code{\link[=track_forecast_regression_locationmatch]{track_forecast_regression_locationmatch()}}
 }

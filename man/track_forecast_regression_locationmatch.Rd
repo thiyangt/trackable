@@ -2,31 +2,46 @@
 % Please edit documentation in R/track_forecast_regression_locationmatch.R
 \name{track_forecast_regression_locationmatch}
 \alias{track_forecast_regression_locationmatch}
-\title{Forecast Using a Historical Analogue Model}
+\title{Forecast Multiple Steps Ahead Using Historical Location Matching}
 \usage{
 track_forecast_regression_locationmatch(
   .data,
-  horizon = 1,
-  radius = 0.1,
+  horizon = 5,
+  radius = 100,
   lookback = Inf,
-  id = "elephant",
-  time = "datetime",
-  x = "x_km",
-  y = "y_km"
+  interval = NULL
 )
 }
 \arguments{
 \item{.data}{A trackable object.}
 
-\item{horizon}{Forecast horizon in hours.}
+\item{horizon}{Number of forecast steps ahead. Defaults to 1.}
 
-\item{radius}{Search radius in coordinate units.}
+\item{radius}{Search radius in metres for historical locations.}
 
-\item{lookback}{Historical search window in hours.}
+\item{lookback}{Historical search window in hours. Defaults to Inf.}
+
+\item{interval}{Forecast interval in hours. If NULL, the median
+observation interval is estimated for each animal.}
 }
 \value{
-Predicted animal location.
+A tibble containing animal identifiers, forecast times,
+forecast steps, predicted coordinates and the number of
+historical matches.
 }
 \description{
-Forecast Using a Historical Analogue Model
+Forecast future animal locations using historical location
+matching and regression.
+}
+\details{
+Multiple animals are forecast independently. The function
+automatically identifies animal identifiers, time variables,
+coordinate columns and CRS from trackable metadata.
+
+Geographic coordinates are transformed into a local metric
+coordinate system for distance calculations and regression.
+Predicted locations are transformed back to the original CRS.
+
+Forecasts are generated recursively, using each predicted
+location as the starting location for the next step.
 }

@@ -2,21 +2,56 @@
 % Please edit documentation in R/track_forecast_baseline.R
 \name{track_forecast_baseline}
 \alias{track_forecast_baseline}
-\title{Forecast the Next Location}
+\title{Forecast Future Animal Locations Using Mean Velocity}
 \usage{
-track_forecast_baseline(.data, n = 3, horizon = 1)
+track_forecast_baseline(.data, n = 3, horizon = 5, interval = NULL)
 }
 \arguments{
 \item{.data}{A trackable object.}
 
-\item{n}{Number of most recent observations used for forecasting.}
+\item{n}{Number of most recent observations used to estimate
+mean velocity. Must be at least 2.}
 
-\item{horizon}{Forecast horizon in hours. Defaults to 1.}
+\item{horizon}{Number of forecast steps ahead. Must be positive.}
+
+\item{interval}{Forecast interval in hours. If NULL, the median
+time interval between the most recent observations is used.}
 }
 \value{
-A tibble containing the predicted location and forecast time.
+A tibble containing animal identifiers (if available),
+forecast timestamps, forecast steps, and predicted coordinates.
+Coordinates are returned in the original CRS.
 }
 \description{
-Forecast the next location of an animal using its recent
-movement history and mean velocity.
+Forecast future animal locations using the mean velocity
+estimated from recent movement observations.
+}
+\details{
+The function automatically handles geographic and projected
+coordinate reference systems. Geographic coordinates are
+temporarily transformed into a local Azimuthal Equidistant
+projection (metres) for movement calculations. Forecast
+locations are transformed back to the original CRS.
+
+Multiple animals are forecast independently using the
+tracking key stored in the trackable object.
+
+Mean velocity is estimated using consecutive observed locations
+and their actual time differences. The forecast assumes constant
+velocity throughout the forecast period.
+}
+\examples{
+\dontrun{
+# Forecast five steps ahead
+track_forecast_baseline(trk, n = 3, horizon = 5)
+
+# Forecast five one-hour steps ahead
+track_forecast_baseline(
+  trk,
+  n = 3,
+  horizon = 5,
+  interval = 1
+)
+}
+
 }

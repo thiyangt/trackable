@@ -13,78 +13,100 @@ track_forecast_rolling(
 )
 }
 \arguments{
-\item{.data}{A \code{trackable} object or data frame containing animal
-movement observations. Must include \code{animal_id}, \code{time}, \code{x},
-and \code{y} columns.}
+\item{.data}{A \code{trackable} object containing animal movement
+observations.}
 
 \item{forecast_method}{A forecasting function used to generate
 predictions. Defaults to \code{\link[=track_forecast_baseline]{track_forecast_baseline()}}.
-The function must accept the training data as its first argument
-and return a data frame or tibble containing the predicted
-\code{animal_id}, \code{time}, \code{x}, and \code{y} values.}
+The function must accept a \code{trackable} object as its first
+argument and return a data frame or tibble containing the
+forecast time and predicted coordinates. It should generate
+a forecast for the specified horizon.}
 
-\item{n}{An integer specifying the number of most recent observations
-used by the forecasting method. Defaults to 3. The interpretation
-of this argument depends on the supplied forecasting method.}
+\item{n}{An integer specifying the minimum number of observations
+required before generating the first forecast. Defaults to 3.
+The interpretation of this argument depends on the forecasting
+method.}
 
 \item{horizon}{A positive numeric value specifying the forecasting
-horizon in hours. Defaults to 1.}
+horizon in hours. Defaults to 1. Exactly one forecast is retained
+for this horizon at each forecasting origin.}
 
 \item{...}{Additional arguments passed to \code{forecast_method}.}
 }
 \value{
-A tibble containing the rolling forecasts generated at each
-forecasting origin. The output includes the predicted animal
-identifier, forecast time, predicted coordinates, and
-\code{forecast_origin}, indicating the time of the last observation
-available when each forecast was generated.
+A tibble containing the rolling forecasts. The output
+includes the animal identifier, forecast time, predicted
+coordinates, and \code{forecast_origin}, indicating the time of the
+last observation available when each forecast was generated.
+One forecast is returned for each successful forecasting origin.
 }
 \description{
-Applies a forecasting method repeatedly to successive training datasets
-to generate rolling forecasts of animal movement. At each forecasting
-origin, the specified forecasting method is applied to the observations
-available up to that point.
+Applies a forecasting method repeatedly to successive training
+datasets to generate rolling forecasts of animal movement.
+Forecasts are generated separately for each animal.
 }
 \details{
-The forecasting method is supplied as a function, allowing different
-movement forecasting approaches to be used within the same rolling
-forecasting framework.
+At each forecasting origin, the forecasting method is applied
+to the observations available up to that point. The training
+dataset expands as the forecasting origin moves forward.
+Exactly one forecast is retained at each forecasting origin,
+corresponding to the specified forecasting horizon.
 
-The function uses an expanding training dataset. At each iteration,
-the training dataset includes all observations available up to the
-current forecasting origin. The forecasting method determines how
-these observations are used to generate predictions.
+The function uses an expanding training window. For each animal,
+the first forecast is generated after at least \code{n} observations
+are available. At each subsequent forecasting origin, one
+additional observation is included in the training dataset.
 
-For example, \code{\link[=track_forecast_baseline]{track_forecast_baseline()}} uses the most recent \code{n}
-observations to estimate average movement velocity before
+The forecasting method determines how the training observations
+are used. For example, \code{\link[=track_forecast_baseline]{track_forecast_baseline()}} estimates
+average movement velocity from historical observations before
 extrapolating the animal's location.
 
-This design allows different forecasting methods to be evaluated
-using a common rolling forecasting framework.
+Only one forecast is retained from each forecasting origin.
+The forecasting method is responsible for generating the
+prediction at the requested horizon.
+
+The function uses the metadata stored in the \code{trackable} object
+to identify the animal, time, and coordinate variables.
 }
 \examples{
 data <- tibble::tibble(
-  animal_id = "E001",
-  time = seq(
+  elephant = "E001",
+  datetime = seq(
     as.POSIXct("2022-01-01", tz = "UTC"),
     by = "hour",
     length.out = 8
   ),
-  x = c(80.70, 80.72, 80.75, 80.79,
-        80.82, 80.84, 80.87, 80.90),
-  y = c(7.80, 7.81, 7.83, 7.84,
-        7.86, 7.87, 7.89, 7.90)
+  lon = c(
+    80.70, 80.72, 80.75, 80.79,
+    80.82, 80.84, 80.87, 80.90
+  ),
+  lat = c(
+    7.80, 7.81, 7.83, 7.84,
+    7.86, 7.87, 7.89, 7.90
+  )
 )
 
-# Generate rolling baseline forecasts
-track_forecast_rolling(
-  data,
-  forecast_method = track_forecast_baseline,
-  n = 3,
-  horizon = 1
-)
+# Convert to a trackable object before forecasting
+# trk <- as_trackable(
+#   data,
+#   time = datetime,
+#   id = elephant,
+#   coords = c("lon", "lat"),
+#   crs = 4326
+# )
+
+# Generate rolling one-hour-ahead forecasts
+# forecasts <- track_forecast_rolling(
+#   trk,
+#   forecast_method = track_forecast_baseline,
+#   n = 3,
+#   horizon = 1
+# )
 
 }
 \seealso{
-\code{\link[=track_forecast_baseline]{track_forecast_baseline()}}
+\code{\link[=track_forecast_baseline]{track_forecast_baseline()}},
+\code{\link[=track_forecast_regression_locationmatch]{track_forecast_regression_locationmatch()}}
 }

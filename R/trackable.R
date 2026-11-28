@@ -136,18 +136,31 @@ print.trackable <- function(x, ..., n = 10, width = NULL) {
   
   if (n_obs > 0L) {
     dates <- x[[time_name]]
-    span_days <- as.numeric(max(dates) - min(dates)) + 1
+    #span_days <- as.numeric(max(dates) - min(dates)) + 1
+    span_days <- as.numeric(
+      difftime(max(dates), min(dates), units = "days")
+    )
+    
+    
+    # span <- if (span_days >= 365.25) {
+    #  paste0(round(span_days / 365.25, 1), "Y")
+    # } else if (span_days >= 30.44) {
+    #  paste0(round(span_days / 30.44, 1), "M")
+    # } else {
+    #  paste0(span_days, "D")
+    # }
+    # } else {
+    # span <- "0D"
+  #. }
     
     span <- if (span_days >= 365.25) {
       paste0(round(span_days / 365.25, 1), "Y")
     } else if (span_days >= 30.44) {
       paste0(round(span_days / 30.44, 1), "M")
     } else {
-      paste0(span_days, "D")
-    }
-  } else {
-    span <- "0D"
-  }
+      paste0(round(span_days, 1), "D")
+    }}
+    
   
   n_keys <- if (length(key_names) > 0L && n_obs > 0L) {
     nrow(unique(sf::st_drop_geometry(x)[key_names]))

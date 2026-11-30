@@ -2,40 +2,51 @@
 % Please edit documentation in R/track_overlap.R
 \name{track_overlap}
 \alias{track_overlap}
-\title{Calculate Spatial Overlap Between Animals}
+\title{Calculate Overlap Between Animal Home Ranges}
 \usage{
-track_overlap(x, id, method = "jaccard", ...)
+track_overlap(
+  x,
+  level = 95,
+  method = c("jaccard", "overlap"),
+  h = "href",
+  grid = 100,
+  extent = 1,
+  ...
+)
 }
 \arguments{
-\item{x}{An \code{sf} object containing home-range polygons.}
+\item{x}{A \code{trackable} object containing animal tracking locations.}
 
-\item{id}{Character string identifying the animal or group
-identifier column.}
+\item{level}{The percentage contour used to estimate home ranges.
+Default is 95.}
 
-\item{method}{Overlap measure. Currently supports
-\code{"jaccard"} and \code{"overlap"}.}
+\item{method}{The overlap measure. Either \code{"jaccard"} or \code{"overlap"}.}
 
-\item{...}{Additional arguments reserved for future methods.}
+\item{h}{Smoothing parameter passed to \code{\link[adehabitatHR:kernelUD]{adehabitatHR::kernelUD()}}.
+Default is \code{"href"}.}
+
+\item{grid}{Grid size passed to \code{\link[adehabitatHR:kernelUD]{adehabitatHR::kernelUD()}}.
+Default is 100.}
+
+\item{extent}{Grid extent passed to \code{\link[adehabitatHR:kernelUD]{adehabitatHR::kernelUD()}}.
+Default is 1.}
+
+\item{...}{Additional arguments passed to
+\code{\link[adehabitatHR:kernelUD]{adehabitatHR::kernelUD()}}.}
 }
 \value{
-A tibble containing pairwise overlap measurements.
+A tibble containing animal pairs, intersection area,
+union area, and the selected overlap measure.
 }
 \description{
-Quantify spatial overlap between animal home ranges.
-}
-\details{
-The function calculates pairwise spatial overlap using
-polygon intersections and unions.
-
-The Jaccard index is calculated as the intersection area
-divided by the union area. The \code{"overlap"} measure is
-calculated as the intersection area divided by the smaller
-of the two home-range areas.
+Estimate home ranges using kernel utilization distributions and
+calculate pairwise spatial overlap between animals.
 }
 \examples{
-# overlap <- track_overlap(hr, id = "animal_id")
-
+\dontrun{
+track_overlap(elephant_tracks)
+track_overlap(elephant_tracks, level = 50)
+track_overlap(elephant_tracks, method = "overlap")
 }
-\seealso{
-\code{\link[=track_home_range]{track_home_range()}}
+
 }

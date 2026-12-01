@@ -20,120 +20,17 @@ You can install the development version of trackable from
 pak::pak("thiyangt/trackable")
 ```
 
-## Use case
-
 ``` r
 library(trackable)
-## basic example code
+library(tidyverse)
 ```
 
-``` r
-set.seed(123)
+## Use case 1: Pinnewela elephant orphanage
 
-dat <- tibble::tibble(
-   animal_id = rep(c("E001", "E002", "E003"), each = 4),
-   time = rep(
-     as.POSIXct("2022-01-01 08:00:00", tz = "UTC") +
-      86400 * 0:3,
-     times = 3
-  ),
-  x = runif(12, 80.70, 80.90),
-  y = runif(12, 7.80, 8.00),
-  Length = rep(c(250, 270, 250), each = 4),
-  Sex = rep(c("Female", "Male", "Female"), each = 4)
-)
-
-dat
-#> # A tibble: 12 × 6
-#>    animal_id time                    x     y Length Sex   
-#>    <chr>     <dttm>              <dbl> <dbl>  <dbl> <chr> 
-#>  1 E001      2022-01-01 08:00:00  80.8  7.94    250 Female
-#>  2 E001      2022-01-02 08:00:00  80.9  7.91    250 Female
-#>  3 E001      2022-01-03 08:00:00  80.8  7.82    250 Female
-#>  4 E001      2022-01-04 08:00:00  80.9  7.98    250 Female
-#>  5 E002      2022-01-01 08:00:00  80.9  7.85    270 Male  
-#>  6 E002      2022-01-02 08:00:00  80.7  7.81    270 Male  
-#>  7 E002      2022-01-03 08:00:00  80.8  7.87    270 Male  
-#>  8 E002      2022-01-04 08:00:00  80.9  7.99    270 Male  
-#>  9 E003      2022-01-01 08:00:00  80.8  7.98    250 Female
-#> 10 E003      2022-01-02 08:00:00  80.8  7.94    250 Female
-#> 11 E003      2022-01-03 08:00:00  80.9  7.93    250 Female
-#> 12 E003      2022-01-04 08:00:00  80.8  8.00    250 Female
-
-trk <- trackable(
- data = dat,
- time = time,
-  x = x,
-  y = y,
- key = c("animal_id", "Length", "Sex"),
-  crs = 4326
-)
-
-trk
-#> # A trackable: 12 x 6 [3D]
-#> #> # Key:       animal_id, Length, Sex [3]
-#> # A tibble: 12 × 6
-#>    animal_id time                    x     y Length Sex   
-#>    <chr>     <dttm>              <dbl> <dbl>  <dbl> <chr> 
-#>  1 E001      2022-01-01 08:00:00  80.8  7.94    250 Female
-#>  2 E001      2022-01-02 08:00:00  80.9  7.91    250 Female
-#>  3 E001      2022-01-03 08:00:00  80.8  7.82    250 Female
-#>  4 E001      2022-01-04 08:00:00  80.9  7.98    250 Female
-#>  5 E002      2022-01-01 08:00:00  80.9  7.85    270 Male  
-#>  6 E002      2022-01-02 08:00:00  80.7  7.81    270 Male  
-#>  7 E002      2022-01-03 08:00:00  80.8  7.87    270 Male  
-#>  8 E002      2022-01-04 08:00:00  80.9  7.99    270 Male  
-#>  9 E003      2022-01-01 08:00:00  80.8  7.98    250 Female
-#> 10 E003      2022-01-02 08:00:00  80.8  7.94    250 Female
-#> # ℹ 2 more rows
-
-# Access spatial features
-sf::st_geometry(trk)
-#> Geometry set for 12 features 
-#> Geometry type: POINT
-#> Dimension:     XY
-#> Bounding box:  xmin: 80.70911 ymin: 7.808412 xmax: 80.89137 ymax: 7.998854
-#> Geodetic CRS:  WGS 84
-#> First 5 geometries:
-#> POINT (80.75752 7.935514)
-#> POINT (80.85766 7.914527)
-#> POINT (80.7818 7.820585)
-#> POINT (80.8766 7.979965)
-#> POINT (80.88809 7.849218)
-
-# Access tracking metadata
-attr(trk, "trackable_key")
-#> [1] "animal_id" "Length"    "Sex"
-attr(trk, "trackable_time")
-#> [1] "time"
-
-# Filter observations using dplyr
-dplyr::filter(trk, animal_id == "E001")
-#> Simple feature collection with 4 features and 6 fields
-#> Geometry type: POINT
-#> Dimension:     XY
-#> Bounding box:  xmin: 80.75752 ymin: 7.820585 xmax: 80.8766 ymax: 7.979965
-#> Geodetic CRS:  WGS 84
-#> # A trackable: 4 x 6 [3D]
-#> #> # Key:       animal_id, Length, Sex [1]
-#> # A tibble: 4 × 6
-#>   animal_id time                    x     y Length Sex   
-#>   <chr>     <dttm>              <dbl> <dbl>  <dbl> <chr> 
-#> 1 E001      2022-01-01 08:00:00  80.8  7.94    250 Female
-#> 2 E001      2022-01-02 08:00:00  80.9  7.91    250 Female
-#> 3 E001      2022-01-03 08:00:00  80.8  7.82    250 Female
-#> 4 E001      2022-01-04 08:00:00  80.9  7.98    250 Female
-```
-
-## Build-in dataset
+### Data
 
 ``` r
 library(lubridate)
-#> 
-#> Attaching package: 'lubridate'
-#> The following objects are masked from 'package:base':
-#> 
-#>     date, intersect, setdiff, union
 data("pinnawala")
 head(pinnawala)
 #> # A tibble: 6 × 4
@@ -151,7 +48,7 @@ pinnawala$datetime <- ymd_hm(
   tz = "Asia/Colombo"
 )
 
-trk_elephant <- trackable(
+trk_elephantp <- trackable(
   data = pinnawala,
   time = datetime,
   x = longitude,
@@ -159,7 +56,7 @@ trk_elephant <- trackable(
   key = c("animal_id"),
   crs = 4326
 )
-trk_elephant
+trk_elephantp
 #> # A trackable: 53 x 6 [0.4D]
 #> #> # Key:       animal_id [1]
 #> # A tibble: 53 × 6
@@ -178,47 +75,17 @@ trk_elephant
 #> # ℹ 43 more rows
 ```
 
+### Visualise data
+
 ``` r
-library(ggplot2)
+library(prettymapr)
 library(sf)
 #> Linking to GEOS 3.13.0, GDAL 3.8.5, PROJ 9.5.1; sf_use_s2() is TRUE
-ggplot() +
-  geom_sf(data = trk_elephant, aes(), size = 2) +
-  theme_minimal() +
-  labs(
-    title = "Elephant Daily Life at Pinnewela, Sri Lanka",
-    x = NULL,
-    y = NULL
-  )
-```
-
-<img src="man/figures/README-unnamed-chunk-4-1.png" alt="" width="100%" />
-
-``` r
-
-library(ggplot2)
-library(sf)
 library(ggspatial)
 #> Warning: package 'ggspatial' was built under R version 4.6.1
-library(prettymapr)
-
-library(sf)
-library(dplyr)
-#> 
-#> Attaching package: 'dplyr'
-#> The following objects are masked from 'package:stats':
-#> 
-#>     filter, lag
-#> The following objects are masked from 'package:base':
-#> 
-#>     intersect, setdiff, setequal, union
-library(ggplot2)
-library(ggspatial)
-
-
 ggplot() +
   annotation_map_tile(type = "osm", zoom = 16) +
-  geom_sf(data = trk_elephant, size = 2, colour = "red") +  
+  geom_sf(data = trk_elephantp, size = 2, colour = "red") +  
   theme_minimal() +
   labs(
     title = "Elephant Daily Life at Pinnewela, Sri Lanka",
@@ -228,176 +95,219 @@ ggplot() +
 #> Zoom: 16
 ```
 
-<img src="man/figures/README-unnamed-chunk-5-1.png" alt="" width="100%" />
+<img src="man/figures/README-unnamed-chunk-3-1.png" alt="" width="100%" />
+
+## Use case 2: Udawalewe National Park
+
+## Data
 
 ``` r
-library(sf)
-library(dplyr)
-
-# 1. plain tibble first (drops the track class), sorted by time
-trk_pts <- trk_elephant |>
-  as_tibble() |>
-  arrange(datetime)
-
-# 2. make points (skip this step if it already has a geometry column)
-trk_pts <- st_as_sf(trk_pts, coords = c("longitude", "latitude"), crs = 4326)
-
-# 3. join the points, in order, into one line
-trk_line <- trk_pts |>
-  summarise(do_union = FALSE) |>
-  st_cast("LINESTRING")
+data("udawalewe")
+trk_ele <- udawalewe |>
+  trackable(
+ time = datetime,
+ x = lon, y = lat,
+ key = c("elephant"), crs = 4326)
+trk_ele <- trk_ele |>
+   dplyr::mutate(
+    month = lubridate::month(datetime)
+  )
 ```
+
+## Track validate
 
 ``` r
-ggplot() +
-  annotation_map_tile(type = "osm", zoom = 16) +
-  geom_sf(data = trk_line, colour = "red", linewidth = 0.8) +
-  geom_sf(data = trk_pts, size = 2, colour = "red") +
-  theme_minimal() +
-  labs(title = "Elephant Daily Life at Pinnewela, Sri Lanka", x = NULL, y = NULL)
-#> Zoom: 16
+track_validate(trk_ele)
+#> # A tibble: 6 × 4
+#>   check                status n_issues description                              
+#>   <chr>                <chr>     <int> <chr>                                    
+#> 1 identifiers          PASS          0 Missing tracking identifiers.            
+#> 2 timestamps           PASS          0 Missing or invalid timestamps.           
+#> 3 duplicate_timestamps PASS          0 Repeated timestamps within tracking grou…
+#> 4 chronological_order  PASS          0 Observations not arranged chronologicall…
+#> 5 spatial_geometry     PASS          0 Invalid or missing spatial geometries.   
+#> 6 coordinate_ranges    PASS          0 Coordinates outside valid longitude/lati…
 ```
 
-<img src="man/figures/README-unnamed-chunk-7-1.png" alt="" width="100%" />
-
-Animate
+## Tracking path
 
 ``` r
 library(ggplot2)
 library(ggspatial)
-library(gganimate)
-library(dplyr)
+library(sf)
+library(maptiles)
+#> Warning: package 'maptiles' was built under R version 4.6.1
 
-trk_df <- trk_elephant |>
-  as_tibble() |>
-  arrange(datetime)
-
-p <- ggplot(trk_df, aes(longitude, latitude)) +
-  annotation_map_tile(type = "osm", zoom = 16) +
-  geom_path(colour = "red", linewidth = 0.8) +
-  geom_point(colour = "red", size = 3) +
-  coord_sf(crs = 3857, default_crs = 4326) +   # match the map tiles
-  theme_minimal() +
-  labs(
-    title = "Elephant Daily Life at Pinnewela, Sri Lanka",
-    subtitle = "Time: {format(frame_along, '%H:%M')}",
-    x = NULL, y = NULL
-  ) +
-  transition_reveal(datetime)
-```
-
-## trackable_line
-
-`trackable_lines()` function that converts the point-based trackable
-object into an sf LINESTRING object.
-
-``` r
-# Create point-based trackable object
-trk <- trackable(
-  data = dat,
-  time = time,
-  x = x,
-  y = y,
-  key = c("animal_id", "Length", "Sex"),
-  crs = 4326
+# Define full park extent
+park_extent <- st_bbox(
+  c(
+    xmin = 80.75,
+    ymin = 6.4167,
+    xmax = 81.00,
+    ymax = 6.5833
+  ),
+  crs = st_crs(4326)
 )
 
-# Convert points into trajectories
-trk_line <- trackable_lines(trk)
+# Create spatial bounding box
+park_area <- st_as_sfc(park_extent)
 
-# Inspect
-trk_line
-#> Simple feature collection with 3 features and 6 fields
-#> Geometry type: LINESTRING
-#> Dimension:     XY
-#> Bounding box:  xmin: 80.70911 ymin: 7.808412 xmax: 80.89137 ymax: 7.998854
-#> Geodetic CRS:  WGS 84
-#> # A tibble: 3 × 7
-#>   animal_id Length Sex    start_time          end_time            n_obs
-#>   <chr>      <dbl> <chr>  <dttm>              <dttm>              <int>
-#> 1 E001         250 Female 2022-01-01 08:00:00 2022-01-04 08:00:00     4
-#> 2 E002         270 Male   2022-01-01 08:00:00 2022-01-04 08:00:00     4
-#> 3 E003         250 Female 2022-01-01 08:00:00 2022-01-04 08:00:00     4
-#> # ℹ 1 more variable: geometry <LINESTRING [°]>
+# Download OSM tiles for the entire area
+osm <- get_tiles(
+  park_area,
+  provider = "OpenStreetMap",
+  zoom = 13
+)
 
-# View geometry
-sf::st_geometry(trk_line)
-#> Geometry set for 3 features 
-#> Geometry type: LINESTRING
-#> Dimension:     XY
-#> Bounding box:  xmin: 80.70911 ymin: 7.808412 xmax: 80.89137 ymax: 7.998854
-#> Geodetic CRS:  WGS 84
-#> LINESTRING (80.75752 7.935514, 80.85766 7.91452...
-#> LINESTRING (80.88809 7.849218, 80.70911 7.80841...
-#> LINESTRING (80.81029 7.977908, 80.79132 7.93856...
-
-# Plot trajectories
-library(ggplot2)
-
-ggplot(trk_line) +
-  geom_sf(aes(colour = animal_id), linewidth = 1) +
-  theme_minimal()
+# Plot elephant movement
+ggplot() +
+  layer_spatial(osm) +
+  geom_path(
+    data = trk_ele |> arrange(elephant, datetime),
+    aes(x = lon, y = lat, colour = elephant),
+    linewidth = 1,
+    alpha=0.5
+  ) +
+  geom_point(
+    data = trk_ele,
+    aes(x = lon, y = lat, colour = elephant),
+    size = 1.5,
+    alpha=0.5
+  ) +
+  facet_wrap(~elephant) +
+  labs(
+    x = "Longitude",
+    y = "Latitude",
+    colour = "Elephant"
+  ) + scale_colour_manual(
+  values = c("#1b9e77", "#d95f02"))+
+  theme(  axis.text.x = element_text(
+    angle = 45,
+    hjust = 1,
+    vjust = 1
+  ))
 ```
 
-<img src="man/figures/README-unnamed-chunk-9-1.png" alt="" width="100%" />
+<img src="man/figures/README-unnamed-chunk-6-1.png" alt="" width="100%" height="100%" />
+
+## Movement features
 
 ``` r
-track_lines_pinnewela <- trackable_lines(trk_elephant)
-ggplot(track_lines_pinnewela) +
-  geom_sf(aes(colour = animal_id), linewidth = 1) +
-  theme_minimal()
+movmat <- movement_metrics(
+    trk_ele,
+    id = "elephant",
+    time = "datetime",
+    lon = "lon",
+    lat = "lat")
+movmat
+#> # A tibble: 17,520 × 13
+#>    elephant datetime              lon   lat            geometry month
+#>    <chr>    <dttm>              <dbl> <dbl>         <POINT [°]> <dbl>
+#>  1 m1       2025-01-01 00:00:00  80.8  6.51 (80.82811 6.509978)     1
+#>  2 m1       2025-01-01 01:00:00  80.8  6.51 (80.82487 6.508076)     1
+#>  3 m1       2025-01-01 02:00:00  80.8  6.51   (80.8234 6.50693)     1
+#>  4 m1       2025-01-01 03:00:00  80.8  6.50 (80.82685 6.503443)     1
+#>  5 m1       2025-01-01 04:00:00  80.8  6.51 (80.82998 6.509813)     1
+#>  6 m1       2025-01-01 05:00:00  80.8  6.51 (80.83424 6.514909)     1
+#>  7 m1       2025-01-01 06:00:00  80.8  6.53 (80.83831 6.527256)     1
+#>  8 m1       2025-01-01 07:00:00  80.8  6.54 (80.83805 6.536752)     1
+#>  9 m1       2025-01-01 08:00:00  80.8  6.54  (80.8377 6.537351)     1
+#> 10 m1       2025-01-01 09:00:00  80.8  6.54 (80.83625 6.538288)     1
+#> # ℹ 17,510 more rows
+#> # ℹ 7 more variables: elapsed_time_s <dbl>, step_distance_m <dbl>,
+#> #   speed_m_s <dbl>, bearing_deg <dbl>, turn_angle_deg <dbl>,
+#> #   cumulative_distance_m <dbl>, displacement_m <dbl>
+```
+
+``` r
+ggplot(movmat, aes(x = step_km, fill = behaviour)) +
+  geom_histogram(
+    bins = 30,
+    na.rm = TRUE,
+    colour = "white",
+    alpha = 0.7,
+    position = "identity"
+  ) +
+  scale_x_log10() +
+  labs(
+    title = "Distribution of Step Lengths by Behaviour",
+    x = "Step length (km, log scale)",
+    y = "Frequency",
+    fill = "Behaviour"
+  ) +
+  theme_bw()
+```
+
+## Home range
+
+``` r
+library(ggplot2)
+library(sf)
+
+hulls_monthly <- track_hull(
+  trk_ele,
+  method = "convex",
+  by = c("elephant", "month")
+)
+
+hulls_monthly <- hulls_monthly |>
+  mutate(
+    month = factor(month, levels = 1:12, labels = month.abb)
+  )
+hulls_monthly
+#> Simple feature collection with 24 features and 2 fields
+#> Geometry type: POLYGON
+#> Dimension:     XY
+#> Bounding box:  xmin: 80.7958 ymin: 6.4912 xmax: 80.87945 ymax: 6.583519
+#> Geodetic CRS:  WGS 84
+#> Warning in max(dates): no non-missing arguments to max; returning -Inf
+#> Warning in min(dates): no non-missing arguments to min; returning Inf
+#> # A trackable: 24 x 2 [-InfD]
+#> #> # Key:       elephant [2]
+#> # A tibble: 24 × 2
+#>    elephant month
+#>    <chr>    <fct>
+#>  1 f1       Jan  
+#>  2 f1       Feb  
+#>  3 f1       Mar  
+#>  4 f1       Apr  
+#>  5 f1       May  
+#>  6 f1       Jun  
+#>  7 f1       Jul  
+#>  8 f1       Aug  
+#>  9 f1       Sep  
+#> 10 f1       Oct  
+#> # ℹ 14 more rows
+```
+
+``` r
+ggplot(hulls_monthly) +
+  geom_sf(
+    aes(fill = elephant),
+    alpha = 0.35,
+    colour = "black",
+    linewidth = 0.3
+  ) +
+  facet_wrap(~ month, ncol = 6) +
+  scale_fill_manual(
+    values = c("f1" = "#E76F51", "m1" = "#2878B5"),
+    labels = c("f1" = "Female", "m1" = "Male")
+  ) +
+  labs(
+    title = "Monthly Home Range (Monthly Convex Hull)",
+    fill = "Sex"
+  ) +
+  theme_minimal() +
+  theme(
+    legend.position = "top",
+    strip.text = element_text(face = "bold"),
+    panel.grid = element_line(colour = "grey90"),
+     axis.text.x = element_text(
+    angle = 45,
+    hjust = 1,
+    vjust = 1
+  )
+  )
 ```
 
 <img src="man/figures/README-unnamed-chunk-10-1.png" alt="" width="100%" />
-
-## Forecast
-
-``` r
-library(tibble)
-elephant_tibble <- tibble::tibble(
- animal_id = "E001",
- time = as.POSIXct("2026-11-18 06:00:00") +
-    (0:4) * 3600,
- x = c(500000, 500120, 500260, 500390, 500530),
- y = c(850000, 850040, 850090, 850130, 850180)
- )
-elephant_track <- trackable(data = elephant_tibble,
-time = time, x=x, y=y, crs = 4326, key = animal_id)
-track_forecast_baseline(elephant_track)
-#> # A tibble: 1 × 4
-#>   animal_id time                     x      y
-#>   <chr>     <dttm>               <dbl>  <dbl>
-#> 1 E001      2026-11-18 11:00:00 500665 850225
-```
-
-## Track activity
-
-``` r
-track_activity(trk, by="hour")
-#> # A tibble: 12 × 9
-#>    animal_id Length Sex    period              n_observations total_distance_m
-#>    <chr>      <dbl> <chr>  <dttm>                       <int>            <dbl>
-#>  1 E001         250 Female 2022-01-01 08:00:00              1               0 
-#>  2 E001         250 Female 2022-01-02 08:00:00              1           11286.
-#>  3 E001         250 Female 2022-01-03 08:00:00              1           13392.
-#>  4 E001         250 Female 2022-01-04 08:00:00              1           20593.
-#>  5 E002         270 Male   2022-01-01 08:00:00              1               0 
-#>  6 E002         270 Male   2022-01-02 08:00:00              1           20254.
-#>  7 E002         270 Male   2022-01-03 08:00:00              1           12401.
-#>  8 E002         270 Male   2022-01-04 08:00:00              1           16098.
-#>  9 E003         250 Female 2022-01-01 08:00:00              1               0 
-#> 10 E003         250 Female 2022-01-02 08:00:00              1            4854.
-#> 11 E003         250 Female 2022-01-03 08:00:00              1           11092.
-#> 12 E003         250 Female 2022-01-04 08:00:00              1           13612.
-#> # ℹ 3 more variables: mean_speed_m_s <dbl>, max_speed_m_s <dbl>,
-#> #   active_observations <int>
-track_activity(trk, by="month")
-#> # A tibble: 3 × 9
-#>   animal_id Length Sex    period              n_observations total_distance_m
-#>   <chr>      <dbl> <chr>  <dttm>                       <int>            <dbl>
-#> 1 E001         250 Female 2022-01-01 00:00:00              4           45271.
-#> 2 E002         270 Male   2022-01-01 00:00:00              4           48753.
-#> 3 E003         250 Female 2022-01-01 00:00:00              4           29557.
-#> # ℹ 3 more variables: mean_speed_m_s <dbl>, max_speed_m_s <dbl>,
-#> #   active_observations <int>
-```

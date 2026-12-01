@@ -29,59 +29,16 @@ You can install the development version of trackable from [GitHub](https://githu
 pak::pak("thiyangt/trackable")
 ```
 
-## Use case
 
-
-```{r example}
+```{r example, warning=FALSE, message=FALSE}
 library(trackable)
-## basic example code
+library(tidyverse)
 ```
 
-
-```{r}
-set.seed(123)
-
-dat <- tibble::tibble(
-   animal_id = rep(c("E001", "E002", "E003"), each = 4),
-   time = rep(
-     as.POSIXct("2022-01-01 08:00:00", tz = "UTC") +
-      86400 * 0:3,
-     times = 3
-  ),
-  x = runif(12, 80.70, 80.90),
-  y = runif(12, 7.80, 8.00),
-  Length = rep(c(250, 270, 250), each = 4),
-  Sex = rep(c("Female", "Male", "Female"), each = 4)
-)
-
-dat
-
-trk <- trackable(
- data = dat,
- time = time,
-  x = x,
-  y = y,
- key = c("animal_id", "Length", "Sex"),
-  crs = 4326
-)
-
-trk
-
-# Access spatial features
-sf::st_geometry(trk)
-
-# Access tracking metadata
-attr(trk, "trackable_key")
-attr(trk, "trackable_time")
-
-# Filter observations using dplyr
-dplyr::filter(trk, animal_id == "E001")
-
-```
+## Use case 1: Pinnewela elephant orphanage
 
 
-
-## Build-in dataset
+### Data
 
 ```{r}
 library(lubridate)
@@ -93,7 +50,7 @@ pinnawala$datetime <- ymd_hm(
   tz = "Asia/Colombo"
 )
 
-trk_elephant <- trackable(
+trk_elephantp <- trackable(
   data = pinnawala,
   time = datetime,
   x = longitude,
@@ -101,40 +58,18 @@ trk_elephant <- trackable(
   key = c("animal_id"),
   crs = 4326
 )
-trk_elephant
+trk_elephantp
 ```
 
-
-
-```{r}
-library(ggplot2)
-library(sf)
-ggplot() +
-  geom_sf(data = trk_elephant, aes(), size = 2) +
-  theme_minimal() +
-  labs(
-    title = "Elephant Daily Life at Pinnewela, Sri Lanka",
-    x = NULL,
-    y = NULL
-  )
-```
+### Visualise data
 
 ```{r}
-
-library(ggplot2)
-library(sf)
-library(ggspatial)
 library(prettymapr)
-
 library(sf)
-library(dplyr)
-library(ggplot2)
 library(ggspatial)
-
-
 ggplot() +
   annotation_map_tile(type = "osm", zoom = 16) +
-  geom_sf(data = trk_elephant, size = 2, colour = "red") +  
+  geom_sf(data = trk_elephantp, size = 2, colour = "red") +  
   theme_minimal() +
   labs(
     title = "Elephant Daily Life at Pinnewela, Sri Lanka",
@@ -142,117 +77,179 @@ ggplot() +
     y = NULL
   )
 ```
-```{r}
-library(sf)
-library(dplyr)
 
-# 1. plain tibble first (drops the track class), sorted by time
-trk_pts <- trk_elephant |>
-  as_tibble() |>
-  arrange(datetime)
 
-# 2. make points (skip this step if it already has a geometry column)
-trk_pts <- st_as_sf(trk_pts, coords = c("longitude", "latitude"), crs = 4326)
+## Use case 2: Udawalewe National Park
 
-# 3. join the points, in order, into one line
-trk_line <- trk_pts |>
-  summarise(do_union = FALSE) |>
-  st_cast("LINESTRING")
+
+
+## Data
+
+```{r, echo=TRUE}
+data("udawalewe")
+trk_ele <- udawalewe |>
+  trackable(
+ time = datetime,
+ x = lon, y = lat,
+ key = c("elephant"), crs = 4326)
+trk_ele <- trk_ele |>
+   dplyr::mutate(
+    month = lubridate::month(datetime)
+  )
 ```
 
-```{r}
-ggplot() +
-  annotation_map_tile(type = "osm", zoom = 16) +
-  geom_sf(data = trk_line, colour = "red", linewidth = 0.8) +
-  geom_sf(data = trk_pts, size = 2, colour = "red") +
-  theme_minimal() +
-  labs(title = "Elephant Daily Life at Pinnewela, Sri Lanka", x = NULL, y = NULL)
+
+## Track validate
+
+```{r, echo=TRUE}
+track_validate(trk_ele)
 ```
 
-Animate
+
+## Tracking path
 
 ```{r}
+#| warnings: false
+#| messages: false
+#| out.height: "100%"
 library(ggplot2)
 library(ggspatial)
-library(gganimate)
-library(dplyr)
+library(sf)
+library(maptiles)
 
-trk_df <- trk_elephant |>
-  as_tibble() |>
-  arrange(datetime)
-
-p <- ggplot(trk_df, aes(longitude, latitude)) +
-  annotation_map_tile(type = "osm", zoom = 16) +
-  geom_path(colour = "red", linewidth = 0.8) +
-  geom_point(colour = "red", size = 3) +
-  coord_sf(crs = 3857, default_crs = 4326) +   # match the map tiles
-  theme_minimal() +
-  labs(
-    title = "Elephant Daily Life at Pinnewela, Sri Lanka",
-    subtitle = "Time: {format(frame_along, '%H:%M')}",
-    x = NULL, y = NULL
-  ) +
-  transition_reveal(datetime)
-```
-
-## trackable_line
-
-`trackable_lines()` function that converts the point-based trackable object into an sf LINESTRING object.
-
-```{r}
-# Create point-based trackable object
-trk <- trackable(
-  data = dat,
-  time = time,
-  x = x,
-  y = y,
-  key = c("animal_id", "Length", "Sex"),
-  crs = 4326
+# Define full park extent
+park_extent <- st_bbox(
+  c(
+    xmin = 80.75,
+    ymin = 6.4167,
+    xmax = 81.00,
+    ymax = 6.5833
+  ),
+  crs = st_crs(4326)
 )
 
-# Convert points into trajectories
-trk_line <- trackable_lines(trk)
+# Create spatial bounding box
+park_area <- st_as_sfc(park_extent)
 
-# Inspect
-trk_line
+# Download OSM tiles for the entire area
+osm <- get_tiles(
+  park_area,
+  provider = "OpenStreetMap",
+  zoom = 13
+)
 
-# View geometry
-sf::st_geometry(trk_line)
+# Plot elephant movement
+ggplot() +
+  layer_spatial(osm) +
+  geom_path(
+    data = trk_ele |> arrange(elephant, datetime),
+    aes(x = lon, y = lat, colour = elephant),
+    linewidth = 1,
+    alpha=0.5
+  ) +
+  geom_point(
+    data = trk_ele,
+    aes(x = lon, y = lat, colour = elephant),
+    size = 1.5,
+    alpha=0.5
+  ) +
+  facet_wrap(~elephant) +
+  labs(
+    x = "Longitude",
+    y = "Latitude",
+    colour = "Elephant"
+  ) + scale_colour_manual(
+  values = c("#1b9e77", "#d95f02"))+
+  theme(  axis.text.x = element_text(
+    angle = 45,
+    hjust = 1,
+    vjust = 1
+  ))
 
-# Plot trajectories
+```
+
+## Movement features
+
+```{r}
+movmat <- movement_metrics(
+    trk_ele,
+    id = "elephant",
+    time = "datetime",
+    lon = "lon",
+    lat = "lat")
+movmat
+```
+
+
+```{r, eval=FALSE}
+ggplot(movmat, aes(x = step_km, fill = behaviour)) +
+  geom_histogram(
+    bins = 30,
+    na.rm = TRUE,
+    colour = "white",
+    alpha = 0.7,
+    position = "identity"
+  ) +
+  scale_x_log10() +
+  labs(
+    title = "Distribution of Step Lengths by Behaviour",
+    x = "Step length (km, log scale)",
+    y = "Frequency",
+    fill = "Behaviour"
+  ) +
+  theme_bw()
+```
+
+## Home range
+
+```{r}
 library(ggplot2)
+library(sf)
 
-ggplot(trk_line) +
-  geom_sf(aes(colour = animal_id), linewidth = 1) +
-  theme_minimal()
+hulls_monthly <- track_hull(
+  trk_ele,
+  method = "convex",
+  by = c("elephant", "month")
+)
+
+hulls_monthly <- hulls_monthly |>
+  mutate(
+    month = factor(month, levels = 1:12, labels = month.abb)
+  )
+hulls_monthly
 ```
+
 
 ```{r}
-track_lines_pinnewela <- trackable_lines(trk_elephant)
-ggplot(track_lines_pinnewela) +
-  geom_sf(aes(colour = animal_id), linewidth = 1) +
-  theme_minimal()
+ggplot(hulls_monthly) +
+  geom_sf(
+    aes(fill = elephant),
+    alpha = 0.35,
+    colour = "black",
+    linewidth = 0.3
+  ) +
+  facet_wrap(~ month, ncol = 6) +
+  scale_fill_manual(
+    values = c("f1" = "#E76F51", "m1" = "#2878B5"),
+    labels = c("f1" = "Female", "m1" = "Male")
+  ) +
+  labs(
+    title = "Monthly Home Range (Monthly Convex Hull)",
+    fill = "Sex"
+  ) +
+  theme_minimal() +
+  theme(
+    legend.position = "top",
+    strip.text = element_text(face = "bold"),
+    panel.grid = element_line(colour = "grey90"),
+     axis.text.x = element_text(
+    angle = 45,
+    hjust = 1,
+    vjust = 1
+  )
+  )
 ```
 
-## Forecast
 
-```{r}
-library(tibble)
-elephant_tibble <- tibble::tibble(
- animal_id = "E001",
- time = as.POSIXct("2026-11-18 06:00:00") +
-    (0:4) * 3600,
- x = c(500000, 500120, 500260, 500390, 500530),
- y = c(850000, 850040, 850090, 850130, 850180)
- )
-elephant_track <- trackable(data = elephant_tibble,
-time = time, x=x, y=y, crs = 4326, key = animal_id)
-track_forecast_baseline(elephant_track)
-```
 
-## Track activity
 
-```{r}
-track_activity(trk, by="hour")
-track_activity(trk, by="month")
-```

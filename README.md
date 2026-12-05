@@ -75,6 +75,19 @@ trk_elephantp
 #> # ℹ 43 more rows
 ```
 
+``` r
+track_validate(trk_elephantp)
+#> # A tibble: 6 × 4
+#>   check                status n_issues description                              
+#>   <chr>                <chr>     <int> <chr>                                    
+#> 1 identifiers          PASS          0 Missing tracking identifiers.            
+#> 2 timestamps           PASS          0 Missing or invalid timestamps.           
+#> 3 duplicate_timestamps PASS          0 Repeated timestamps within tracking grou…
+#> 4 chronological_order  PASS          0 Observations not arranged chronologicall…
+#> 5 spatial_geometry     PASS          0 Invalid or missing spatial geometries.   
+#> 6 coordinate_ranges    PASS          0 Coordinates outside valid longitude/lati…
+```
+
 ### Visualise data
 
 ``` r
@@ -83,6 +96,26 @@ library(sf)
 #> Linking to GEOS 3.13.0, GDAL 3.8.5, PROJ 9.5.1; sf_use_s2() is TRUE
 library(ggspatial)
 #> Warning: package 'ggspatial' was built under R version 4.6.1
+
+ggplot() +
+  geom_sf(data = trk_elephantp, aes(), size = 2) +
+  theme_minimal() +
+  labs(
+    title = "Elephant Daily Life at Pinnewela, Sri Lanka",
+    x = NULL,
+    y = NULL
+  )
+```
+
+<img src="man/figures/README-unnamed-chunk-4-1.png" alt="" width="100%" />
+
+``` r
+library(ggplot2)
+library(sf)
+library(ggspatial)
+library(prettymapr)
+library(dplyr)
+
 ggplot() +
   annotation_map_tile(type = "osm", zoom = 16) +
   geom_sf(data = trk_elephantp, size = 2, colour = "red") +  
@@ -95,7 +128,21 @@ ggplot() +
 #> Zoom: 16
 ```
 
-<img src="man/figures/README-unnamed-chunk-3-1.png" alt="" width="100%" />
+<img src="man/figures/README-unnamed-chunk-5-1.png" alt="" width="100%" />
+
+## Forecast
+
+``` r
+track_forecast_baseline(trk_elephantp)
+#> # A tibble: 5 × 5
+#>   animal_id datetime             step longitude latitude
+#>       <dbl> <dttm>              <int>     <dbl>    <dbl>
+#> 1         1 2026-08-23 17:10:00     1      80.4     7.30
+#> 2         1 2026-08-23 17:20:00     2      80.4     7.30
+#> 3         1 2026-08-23 17:30:00     3      80.4     7.30
+#> 4         1 2026-08-23 17:40:00     4      80.4     7.30
+#> 5         1 2026-08-23 17:50:00     5      80.4     7.30
+```
 
 ## Use case 2: Udawalewe National Park
 
@@ -112,6 +159,28 @@ trk_ele <- trk_ele |>
    dplyr::mutate(
     month = lubridate::month(datetime)
   )
+trk_ele
+#> Simple feature collection with 17520 features and 5 fields
+#> Geometry type: POINT
+#> Dimension:     XY
+#> Bounding box:  xmin: 80.7958 ymin: 6.4912 xmax: 80.87945 ymax: 6.583519
+#> Geodetic CRS:  WGS 84
+#> # A trackable: 17520 x 5 [12M]
+#> #> # Key:       elephant [2]
+#> # A tibble: 17,520 × 5
+#>    elephant datetime              lon   lat month
+#>    <chr>    <dttm>              <dbl> <dbl> <dbl>
+#>  1 m1       2025-01-01 00:00:00  80.8  6.51     1
+#>  2 m1       2025-01-01 01:00:00  80.8  6.51     1
+#>  3 m1       2025-01-01 02:00:00  80.8  6.51     1
+#>  4 m1       2025-01-01 03:00:00  80.8  6.50     1
+#>  5 m1       2025-01-01 04:00:00  80.8  6.51     1
+#>  6 m1       2025-01-01 05:00:00  80.8  6.51     1
+#>  7 m1       2025-01-01 06:00:00  80.8  6.53     1
+#>  8 m1       2025-01-01 07:00:00  80.8  6.54     1
+#>  9 m1       2025-01-01 08:00:00  80.8  6.54     1
+#> 10 m1       2025-01-01 09:00:00  80.8  6.54     1
+#> # ℹ 17,510 more rows
 ```
 
 ## Track validate
@@ -188,7 +257,7 @@ ggplot() +
   ))
 ```
 
-<img src="man/figures/README-unnamed-chunk-6-1.png" alt="" width="100%" height="100%" />
+<img src="man/figures/README-unnamed-chunk-9-1.png" alt="" width="100%" height="100%" />
 
 ## Movement features
 
@@ -310,4 +379,4 @@ ggplot(hulls_monthly) +
   )
 ```
 
-<img src="man/figures/README-unnamed-chunk-10-1.png" alt="" width="100%" />
+<img src="man/figures/README-unnamed-chunk-13-1.png" alt="" width="100%" />

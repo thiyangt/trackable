@@ -7,8 +7,8 @@
 
 <!-- badges: end -->
 
-The goal of trackable is to create a data structure for tracking data
-analysis.
+The goal of trackable is to create a data structure and functions for
+tracking data analysis.
 
 ## Installation
 

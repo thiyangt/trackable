@@ -33,9 +33,11 @@ export(trackable_lines)
 importFrom(dplyr,n)
 importFrom(methods,as)
 importFrom(rlang,.data)
-importFrom(stats,complete.cases)
-importFrom(stats,median)
-importFrom(stats,time)
+importFrom(stats,
+  complete.cases,
+  median,
+  time
+)
 importFrom(tibble,tibble)
 importFrom(tsibble,as_tsibble)
 importFrom(utils,tail)

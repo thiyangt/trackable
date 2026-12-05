@@ -1,4 +1,3 @@
-
 #' Create a trackable object
 #'
 #' Create a tidyverse-friendly object for animal tracking data.
@@ -151,7 +150,7 @@ print.trackable <- function(x, ..., n = 10, width = NULL) {
     # }
     # } else {
     # span <- "0D"
-  #. }
+    #. }
     
     span <- if (span_days >= 365.25) {
       paste0(round(span_days / 365.25, 1), "Y")
@@ -160,7 +159,7 @@ print.trackable <- function(x, ..., n = 10, width = NULL) {
     } else {
       paste0(round(span_days, 1), "D")
     }}
-    
+  
   
   n_keys <- if (length(key_names) > 0L && n_obs > 0L) {
     nrow(unique(sf::st_drop_geometry(x)[key_names]))

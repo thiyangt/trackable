@@ -88,6 +88,21 @@ track_validate(trk_elephantp)
 #> 6 coordinate_ranges    PASS          0 Coordinates outside valid longitude/lati…
 ```
 
+``` r
+index_summary(trk_elephantp)
+#> Simple feature collection with 1 feature and 7 fields
+#> Geometry type: MULTIPOINT
+#> Dimension:     XY
+#> Bounding box:  xmin: 80.38305 ymin: 7.299905 xmax: 80.39127 ymax: 7.301829
+#> Geodetic CRS:  WGS 84
+#> # A tibble: 1 × 8
+#>   animal_id     n start               end                 sampling_gaps
+#>       <dbl> <int> <dttm>              <dttm>              <list>       
+#> 1         1    53 2026-08-23 08:30:00 2026-08-23 17:00:00 <dbl [52]>   
+#> # ℹ 3 more variables: typical_gap <dbl>, regular <lgl>,
+#> #   geometry <MULTIPOINT [°]>
+```
+
 ### Visualise data
 
 ``` r
@@ -107,7 +122,7 @@ ggplot() +
   )
 ```
 
-<img src="man/figures/README-unnamed-chunk-4-1.png" alt="" width="100%" />
+<img src="man/figures/README-unnamed-chunk-5-1.png" alt="" width="100%" />
 
 ``` r
 library(ggplot2)
@@ -128,7 +143,7 @@ ggplot() +
 #> Zoom: 16
 ```
 
-<img src="man/figures/README-unnamed-chunk-5-1.png" alt="" width="100%" />
+<img src="man/figures/README-unnamed-chunk-6-1.png" alt="" width="100%" />
 
 ## Forecast
 
@@ -198,6 +213,24 @@ track_validate(trk_ele)
 #> 6 coordinate_ranges    PASS          0 Coordinates outside valid longitude/lati…
 ```
 
+## Index summary
+
+``` r
+print(index_summary(trk_ele))
+#> Simple feature collection with 2 features and 7 fields
+#> Geometry type: MULTIPOINT
+#> Dimension:     XY
+#> Bounding box:  xmin: 80.7958 ymin: 6.4912 xmax: 80.87945 ymax: 6.583519
+#> Geodetic CRS:  WGS 84
+#> # A tibble: 2 × 8
+#>   elephant     n start               end                 sampling_gaps
+#>   <chr>    <int> <dttm>              <dttm>              <list>       
+#> 1 f1        8760 2025-01-01 00:00:00 2025-12-31 23:00:00 <dbl [8,759]>
+#> 2 m1        8760 2025-01-01 00:00:00 2025-12-31 23:00:00 <dbl [8,759]>
+#> # ℹ 3 more variables: typical_gap <dbl>, regular <lgl>,
+#> #   geometry <MULTIPOINT [°]>
+```
+
 ## Tracking path
 
 ``` r
@@ -257,7 +290,7 @@ ggplot() +
   ))
 ```
 
-<img src="man/figures/README-unnamed-chunk-9-1.png" alt="" width="100%" height="100%" />
+<img src="man/figures/README-unnamed-chunk-11-1.png" alt="" width="100%" height="100%" />
 
 ## Movement features
 
@@ -379,4 +412,4 @@ ggplot(hulls_monthly) +
   )
 ```
 
-<img src="man/figures/README-unnamed-chunk-13-1.png" alt="" width="100%" />
+<img src="man/figures/README-unnamed-chunk-15-1.png" alt="" width="100%" />

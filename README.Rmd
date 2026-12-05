@@ -65,6 +65,10 @@ trk_elephantp
 track_validate(trk_elephantp)
 ```
 
+```{r}
+index_summary(trk_elephantp)
+```
+
 
 ### Visualise data
 
@@ -132,6 +136,12 @@ trk_ele
 
 ```{r, echo=TRUE}
 track_validate(trk_ele)
+```
+
+## Index summary
+
+```{r}
+print(index_summary(trk_ele))
 ```
 
 

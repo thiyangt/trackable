@@ -2,6 +2,7 @@
 
 S3method(as_tsibble,trackable)
 S3method(print,trackable)
+export(index_summary)
 export(movement_metrics)
 export(track_activity)
 export(track_behaviour)
